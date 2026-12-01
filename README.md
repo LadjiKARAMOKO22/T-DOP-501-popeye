@@ -4,6 +4,37 @@ author:     Victor TRENCIC
 version:    0.2.0
 ---
 
+
+# Popeye : déploiement avec Docker Compose
+
+## Prérequis
+- Docker et Docker Compose installés
+
+## 1. Configurer les secrets
+Aucun mot de passe n'est stocké dans le dépôt : ils sont lus depuis un fichier `.env`, ignoré par Git (voir `.gitignore`).
+
+    cp .env.example .env
+
+Puis ouvrir `.env` et remplacer `change_me` par un mot de passe de votre choix.
+Docker Compose lit `.env` automatiquement et transmet les valeurs aux services `db`, `worker` et `result`.
+
+## 2. Construire et lancer
+
+    docker compose build --no-cache
+    docker compose up -d
+
+## 3. Utiliser l'application
+- Voter : http://localhost:8080
+- Résultats : http://localhost:8081
+
+## 4. Arrêter
+
+    docker compose down
+
+Pour tout supprimer, y compris les votes enregistrés : `docker compose down -v`
+
+---
+
 A small web poll application: users vote on one page and watch the results update live on another. It is made of three services, backed by Redis and PostgreSQL.
 
 ## Architecture
