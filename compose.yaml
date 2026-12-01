@@ -7,6 +7,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+    networks:
+      - back
 
   poll:
     restart: unless-stopped
@@ -18,6 +20,9 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+    networks:
+      - front
+      - back      
   db:
     restart: unless-stopped
     image: postgres:18-alpine
@@ -33,6 +38,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5  
+    networks:
+      - back
   worker:
     restart: unless-stopped
     build: ./worker
@@ -48,6 +55,8 @@ services:
         condition: service_healthy
       db:
         condition: service_healthy
+    networks:
+      - back
   result:
     restart: unless-stopped
     build: ./result
@@ -62,6 +71,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - front
+      - back    
 volumes:
   db-data:
+networks:
+  front:
+  back:  
   
