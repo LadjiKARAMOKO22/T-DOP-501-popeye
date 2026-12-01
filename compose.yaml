@@ -1,16 +1,25 @@
 services:
   redis:
+    restart: unless-stopped
     image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   poll:
+    restart: unless-stopped
     build: ./poll
     ports:
       - "8080:80"
     environment:
       REDIS_HOST: redis
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
   db:
+    restart: unless-stopped
     image: postgres:18-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -19,7 +28,13 @@ services:
     volumes:
       - db-data:/var/lib/postgresql
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5  
   worker:
+    restart: unless-stopped
     build: ./worker
     environment:
       REDIS_HOST: redis
@@ -29,9 +44,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     depends_on:
-      - redis
-      - db
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
   result:
+    restart: unless-stopped
     build: ./result
     ports:
       - "8081:80"
@@ -42,7 +60,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 volumes:
   db-data:
   
