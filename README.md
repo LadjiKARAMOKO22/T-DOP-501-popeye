@@ -24,8 +24,8 @@ Docker Compose lit `.env` automatiquement et transmet les valeurs aux services `
     docker compose up -d
 
 ## 3. Utiliser l'application
-- Voter : http://localhost:8080
-- Résultats : http://localhost:8081
+- Voter : http://localhost:5000
+- Résultats : http://localhost:5001
 
 ## 4. Arrêter
 
