@@ -14,7 +14,7 @@ services:
     restart: unless-stopped
     build: ./poll
     ports:
-      - "8080:80"
+      - "5000:80"
     environment:
       REDIS_HOST: redis
     depends_on:
@@ -61,7 +61,7 @@ services:
     restart: unless-stopped
     build: ./result
     ports:
-      - "8081:80"
+      - "5001:80"
     environment:
       POSTGRES_HOST: db
       POSTGRES_PORT: 5432
